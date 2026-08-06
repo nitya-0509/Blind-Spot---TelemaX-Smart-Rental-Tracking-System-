@@ -6,7 +6,10 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend server
 
 async function apiGet(path, fallback) {
   try {
-    const r = await fetch(API_BASE + path);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    const r = await fetch(API_BASE + path, { signal: controller.signal });
+    clearTimeout(timer);
     if (!r.ok) throw new Error("bad status");
     return await r.json();
   } catch (e) {
@@ -16,11 +19,15 @@ async function apiGet(path, fallback) {
 
 async function apiPost(path, payload, fallback) {
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
     const r = await fetch(API_BASE + path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
+    clearTimeout(timer);
     if (!r.ok) throw new Error("bad status");
     return await r.json();
   } catch (e) {
