@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blind Spot — Smart Rental Tracking</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">
+        <div class="chip"></div>
+        <div>
+          <h1>BLIND SPOT</h1>
+        </div>
+      </div>
+      <p>Smart Rental Tracking</p>
+    </div>
+    <nav class="nav">
+      <button data-view="assets" class="active"><span class="dot"></span>Asset Dashboard</button>
+      <button data-view="checkinout"><span class="dot"></span>Check-In / Out</button>
+      <button data-view="alerts"><span class="dot"></span>Alerts<span class="badge crit" id="navAlertCount">0</span></button>
+      <button data-view="forecast"><span class="dot"></span>Demand Forecast</button>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="pulse"></span>LIVE FEED · <span id="apiModeLabel">MOCK DATA</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="topline">
+      <div>
+        <h2 id="pageTitle">Asset Dashboard</h2>
+        <div class="sub" id="pageSub">Live status across every rented unit, pulled from /equipment</div>
+      </div>
+      <div class="live">STATUS <b>OPERATIONAL</b> &nbsp;·&nbsp; SYNC <b id="syncClock">just now</b></div>
+    </div>
+
+    <!-- SUMMARY GAUGES -->
+    <div class="gauges" id="summaryGauges"></div>
+
+    <!-- VIEW 1: ASSETS -->
+    <section class="view active" id="view-assets">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Rented Equipment</h3>
+          <div class="tools">
+            <button class="btn small active-toggle" id="toggleTable">Table</button>
+            <button class="btn small ghost" id="toggleCards">Cards</button>
+          </div>
+        </div>
+        <div id="assetsTableWrap"></div>
+        <div id="assetsCardWrap" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CHECK IN / OUT -->
+    <section class="view" id="view-checkinout">
+      <div class="scangrid">
+        <div>
+          <div class="panel" style="padding:18px;">
+            <div class="scanbox" id="scanBox">
+              <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+              <div class="icon">▣</div>
+              <div class="txt" id="scanTxt">Tap to simulate QR / RFID scan</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="padding:18px;">
+          <div class="form-row">
+            <label>Equipment ID</label>
+            <select id="fEquipment"></select>
+          </div>
+          <div class="form-row">
+            <label>Operator ID</label>
+            <input id="fOperator" placeholder="e.g. OP101" />
+          </div>
+          <div class="form-row">
+            <label>Site ID</label>
+            <input id="fSite" placeholder="e.g. S003" />
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" id="btnCheckIn">Check In</button>
+            <button class="btn" id="btnCheckOut">Check Out</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin:0 18px 18px 18px;">
+        <div class="panel-head"><h3>Recent Activity</h3></div>
+        <div class="activity" id="activityFeed"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALERTS -->
+    <section class="view" id="view-alerts">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Anomaly &amp; Alert Feed</h3>
+          <div class="tools"><span class="sub" style="font-size:11.5px;">Source: /alerts</span></div>
+        </div>
+        <div class="alertlist" id="alertList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FORECAST -->
+    <section class="view" id="view-forecast">
+      <div class="panel">
+        <div class="panel-head"><h3>Demand Forecast — Next 4 Weeks</h3></div>
+        <div class="forecast-wrap">
+          <div class="chart-holder"><canvas id="forecastChart"></canvas></div>
+          <div class="legend-note">Predicted units needed per equipment type, generated from /forecast. Falls back to a modeled projection when the endpoint is unavailable.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Utilization by Site</h3></div>
+          <div class="chart-holder" style="height:260px;"><canvas id="siteChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Pre-position Suggestions</h3></div>
+          <div id="prepositionList" style="padding:16px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- External JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>
