@@ -2,7 +2,7 @@
    CONFIG — Point to live backend when ready.
    Falls back seamlessly to mock data on error.
    ============================================================ */
-const API_BASE = ""; // e.g. "https://your-api.example.com"
+const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend server
 
 async function apiGet(path, fallback) {
   try {
@@ -387,7 +387,7 @@ document.getElementById("btnCheckOut").addEventListener("click", async () => {
    ============================================================ */
 async function boot() {
   const [eqData, alertsData, forecastData] = await Promise.all([
-    apiGet("/equipment", equipment),
+    apiGet("/equipment", null),
     apiGet("/alerts", null),
     apiGet("/forecast", null)
   ]);
@@ -395,7 +395,8 @@ async function boot() {
   state.alerts = alertsData || buildAlertsFromEquipment(state.equipment);
   state.forecast = forecastData || mockForecast();
 
-  document.getElementById("apiModeLabel").textContent = "MOCK DATA";
+  const isConnected = eqData !== null;
+  document.getElementById("apiModeLabel").textContent = isConnected ? "LIVE API" : "MOCK DATA";
 
   renderAll();
 
